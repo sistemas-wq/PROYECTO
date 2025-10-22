@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo - Control de Asistencia</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .demo-notice {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        .demo-notice h2 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .demo-notice p {
+            color: #856404;
+            margin: 5px 0;
+        }
+
+        .test-qr-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .test-qr-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .qr-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .qr-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .qr-card h3 {
+            color: #333;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .qr-card code {
+            display: block;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-notice">
+        <h2>🧪 MODO DEMOSTRACIÓN</h2>
+        <p><strong>Esta es una versión de prueba sin conexión a Google Sheets</strong></p>
+        <p>Los datos se mostrarán en consola en lugar de guardarse en Google Sheets</p>
+        <p>Para usar la versión completa, abre <strong>index.html</strong> y configura Google Apps Script</p>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>📋 Control de Asistencia (Demo)</h1>
+            <p class="subtitle">Prueba el escáner de QR y captura de foto</p>
+        </header>
+
+        <div class="test-qr-section">
+            <h2>📱 QR de Prueba</h2>
+            <p>Puedes probar con estos datos de ejemplo:</p>
+            
+            <div class="qr-examples">
+                <div class="qr-card">
+                    <h3>Empleado 1</h3>
+                    <code>{"nombre": "Juan Pérez", "departamento": "Ventas"}</code>
+                </div>
+                <div class="qr-card">
+                    <h3>Empleado 2</h3>
+                    <code>{"nombre": "María López", "departamento": "RRHH"}</code>
+                </div>
+                <div class="qr-card">
+                    <h3>Empleado 3</h3>
+                    <code>{"nombre": "Carlos Ruiz", "departamento": "IT"}</code>
+                </div>
+            </div>
+
+            <p style="margin-top: 20px; color: #666;">
+                💡 <strong>Consejo:</strong> Usa el archivo <a href="ejemplo-qr.html" style="color: #667eea;">ejemplo-qr.html</a> 
+                para generar códigos QR con estos datos y probar el escáner.
+            </p>
+        </div>
+
+        <div class="main-content">
+            <!-- Sección de Escaneo QR -->
+            <div class="card">
+                <h2>📷 Escanear Código QR</h2>
+                <div id="qr-reader" class="qr-reader"></div>
+                <button id="startScan" class="btn btn-primary">Iniciar Escaneo</button>
+                <button id="stopScan" class="btn btn-secondary" style="display: none;">Detener Escaneo</button>
+            </div>
+
+            <!-- Información del Empleado -->
+            <div class="card" id="employeeInfo" style="display: none;">
+                <h2>👤 Información del Empleado</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Nombre:</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                    <div class="info-item">
+                        <label>Departamento:</label>
+                        <input type="text" id="departamento" required>
+                    </div>
+                    <div class="info-item">
+                        <label>Fecha:</label>
+                        <input type="text" id="fecha" readonly>
+                    </div>
+                    <div class="info-item">
+                        <label id="tipoRegistroLabel">Hora de Entrada:</label>
+                        <input type="text" id="hora" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Captura de Foto -->
+            <div class="card" id="photoSection" style="display: none;">
+                <h2>📸 Captura de Rostro</h2>
+                <div class="video-container">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    <img id="capturedPhoto" style="display: none;">
+                </div>
+                <div class="button-group">
+                    <button id="captureBtn" class="btn btn-primary">Capturar Foto</button>
+                    <button id="retakeBtn" class="btn btn-secondary" style="display: none;">Tomar Otra Foto</button>
+                    <button id="submitBtn" class="btn btn-success" style="display: none;">Ver Datos (Modo Demo)</button>
+                </div>
+            </div>
+
+            <!-- Mensajes de Estado -->
+            <div id="statusMessage" class="status-message" style="display: none;"></div>
+
+            <!-- Datos en Demo -->
+            <div id="demoData" class="card" style="display: none; background: #f8f9fa;">
+                <h2>📊 Datos Capturados (Modo Demo)</h2>
+                <pre id="demoDataContent" style="background: white; padding: 20px; border-radius: 8px; overflow-x: auto;"></pre>
+                <p style="margin-top: 15px; color: #666; text-align: center;">
+                    En la versión completa, estos datos se guardarían en Google Sheets
+                </p>
+            </div>
+        </div>
+
+        <footer>
+            <p>Sistema de Control de Asistencia © 2025 - Modo Demostración</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    
+    <script>
+        // Configuración demo (sin Google Sheets)
+        const GOOGLE_SHEETS_CONFIG = {
+            SCRIPT_URL: 'DEMO_MODE',
+            SHEET_NAME: 'Asistencia'
+        };
+    </script>
+    
+    <script src="app.js"></script>
+    
+    <script>
+        // Override de la función submitAttendance para modo demo
+        const originalSubmitAttendance = submitAttendance;
+        
+        submitAttendance = async function() {
+            if (!capturedPhotoData) {
+                showStatus('Por favor, captura una foto antes de guardar.', 'error');
+                return;
+            }
+
+            const nombre = nombreInput.value.trim();
+            const departamento = departamentoInput.value.trim();
+
+            if (!nombre || !departamento) {
+                showStatus('Por favor, completa todos los campos.', 'error');
+                return;
+            }
+
+            showStatus('Procesando datos...', 'info');
+
+            const now = new Date();
+            const horaActual = now.getHours();
+            const tipoRegistro = horaActual < 12 ? 'entrada' : 'salida';
+
+            const data = {
+                nombre: nombre,
+                departamento: departamento,
+                fecha: fechaInput.value,
+                hora: horaInput.value,
+                tipoRegistro: tipoRegistro,
+                foto: capturedPhotoData.substring(0, 50) + '... (imagen base64)',
+                timestamp: new Date().toISOString()
+            };
+
+            // Mostrar datos en lugar de enviar
+            const demoDataDiv = document.getElementById('demoData');
+            const demoDataContent = document.getElementById('demoDataContent');
+            
+            demoDataContent.textContent = JSON.stringify(data, null, 2);
+            demoDataDiv.style.display = 'block';
+
+            // También mostrar en consola
+            console.log('📊 DATOS CAPTURADOS (MODO DEMO):', data);
+            console.log('📷 Foto capturada (base64):', capturedPhotoData);
+
+            showStatus('✓ Datos procesados correctamente. Revisa la consola del navegador (F12) para ver todos los detalles.', 'success');
+
+            // Scroll a los datos
+            setTimeout(() => {
+                demoDataDiv.scrollIntoView({ behavior: 'smooth' });
+            }, 500);
+        };
+
+        // Mensaje de bienvenida en consola
+        console.log('%c🧪 MODO DEMOSTRACIÓN ACTIVADO', 'font-size: 20px; color: #667eea; font-weight: bold;');
+        console.log('%cLos datos se mostrarán aquí en lugar de guardarse en Google Sheets', 'font-size: 14px; color: #666;');
+        console.log('%cPara usar la versión completa, configura Google Apps Script según el README.md', 'font-size: 14px; color: #666;');
+    </script>
+</body>
+</html>

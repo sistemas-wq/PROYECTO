@@ -1,0 +1,185 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║            🎯 SISTEMA DE CONTROL DE ASISTENCIA CON QR                       ║
+║                                                                              ║
+║       Sistema completo para registro de asistencia con códigos QR,          ║
+║              captura de fotos y almacenamiento en Google Sheets             ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+📂 ARCHIVOS DEL PROYECTO
+════════════════════════════════════════════════════════════════════════════════
+
+📄 APLICACIÓN PRINCIPAL:
+  • index.html          - Sistema completo con Google Sheets
+  • demo.html           - Versión de prueba sin Google Sheets
+  • app.js              - Lógica principal de la aplicación
+  • styles.css          - Estilos modernos y responsivos
+  • config.js           - Configuración de Google Sheets
+
+🛠️ HERRAMIENTAS:
+  • ejemplo-qr.html            - Generar códigos QR individuales
+  • plantilla-tarjetas.html    - Crear tarjetas de identificación para imprimir
+  • INICIO.html                - Página de inicio con guías visuales
+
+📚 DOCUMENTACIÓN:
+  • README.md                  - Documentación completa (RECOMENDADO)
+  • INSTRUCCIONES-RAPIDAS.md   - Guía de inicio rápido
+  • LEEME-PRIMERO.txt          - Este archivo
+
+⚙️ BACKEND:
+  • google-apps-script.gs - Código para Google Apps Script
+
+
+🚀 INICIO RÁPIDO (3 PASOS)
+════════════════════════════════════════════════════════════════════════════════
+
+PASO 1: INICIAR SERVIDOR LOCAL
+───────────────────────────────
+
+  Opción A - Con Python:
+    python -m http.server 8000
+
+  Opción B - Con Node.js:
+    npx http-server -p 8000
+
+  Opción C - Con npm:
+    npm start
+
+
+PASO 2: ABRIR EN NAVEGADOR
+───────────────────────────
+
+  🧪 Para probar SIN configuración:
+    → http://localhost:8000/INICIO.html
+    → http://localhost:8000/demo.html
+
+  ✅ Para usar versión completa (requiere configuración):
+    → http://localhost:8000/index.html
+
+
+PASO 3: CONFIGURAR GOOGLE SHEETS (Opcional - solo para producción)
+───────────────────────────────────────────────────────────────────
+
+  1. Crea una hoja en Google Sheets
+  2. Ve a: Extensiones → Apps Script
+  3. Copia el código de: google-apps-script.gs
+  4. Despliega como: Web App → Acceso: "Cualquier persona"
+  5. Copia la URL generada
+  6. Pega la URL en: config.js
+  7. ¡Listo! Usa index.html
+
+
+📖 GUÍA DE USO
+════════════════════════════════════════════════════════════════════════════════
+
+1. GENERAR CÓDIGOS QR
+   Abre: plantilla-tarjetas.html o ejemplo-qr.html
+   → Ingresa datos de empleados
+   → Genera y descarga QR
+   → Imprime las tarjetas
+
+2. REGISTRAR ASISTENCIA
+   Abre: index.html (o demo.html para pruebas)
+   → Escanea código QR del empleado
+   → Captura foto del rostro
+   → Guarda registro
+   → ¡Listo!
+
+3. CONSULTAR REGISTROS
+   → Abre tu Google Sheet
+   → Revisa la hoja "Asistencia"
+   → Las fotos están en la columna "Foto"
+
+
+✨ CARACTERÍSTICAS PRINCIPALES
+════════════════════════════════════════════════════════════════════════════════
+
+  ✓ Escaneo de códigos QR con cámara del dispositivo
+  ✓ Captura de fotografía facial
+  ✓ Detección automática entrada/salida (según hora del día)
+  ✓ Almacenamiento automático en Google Sheets
+  ✓ Fotos guardadas en Google Drive
+  ✓ Interfaz moderna y responsive
+  ✓ Compatible con móviles y escritorio
+  ✓ Sin instalación de apps necesaria
+  ✓ Funciona offline (modo demo)
+
+
+🎯 ARCHIVOS RECOMENDADOS PARA EMPEZAR
+════════════════════════════════════════════════════════════════════════════════
+
+  1° → INICIO.html                  (Página de bienvenida)
+  2° → demo.html                    (Probar sin configurar)
+  3° → plantilla-tarjetas.html      (Crear QR para empleados)
+  4° → README.md                    (Documentación completa)
+  5° → index.html                   (Sistema completo)
+
+
+💡 CONSEJOS
+════════════════════════════════════════════════════════════════════════════════
+
+  • Usa HTTPS o localhost para acceso a cámara
+  • Prueba primero con demo.html antes de configurar
+  • Lee README.md para documentación completa
+  • Plastifica las tarjetas QR para mayor durabilidad
+  • Guarda backups regulares de tu Google Sheet
+
+
+⚠️ REQUISITOS
+════════════════════════════════════════════════════════════════════════════════
+
+  Navegador:
+    Chrome 60+ (Recomendado)
+    Firefox 55+
+    Safari 11+ (iOS)
+    Edge 79+
+
+  Permisos:
+    Acceso a cámara
+    Conexión a internet (para Google Sheets)
+
+  Servidor:
+    HTTPS o localhost (requerido para cámara)
+
+
+📞 AYUDA
+════════════════════════════════════════════════════════════════════════════════
+
+  ¿Problemas?
+    1. Revisa README.md sección "Solución de Problemas"
+    2. Abre consola del navegador (F12)
+    3. Revisa logs de Google Apps Script
+
+  ¿La cámara no funciona?
+    → Usa HTTPS o localhost
+    → Verifica permisos del navegador
+    → Prueba otro navegador
+
+  ¿No se guardan los datos?
+    → Verifica la URL en config.js
+    → Revisa permisos de Google Apps Script
+    → Consulta logs de Apps Script
+
+
+════════════════════════════════════════════════════════════════════════════════
+
+          📱 SISTEMA DE CONTROL DE ASISTENCIA CON QR
+
+                  Hecho con ❤️ para mejorar
+              la administración de empresas
+
+════════════════════════════════════════════════════════════════════════════════
+
+
+PRÓXIMOS PASOS:
+
+  1. Abre INICIO.html en tu navegador
+  2. Explora el modo demo
+  3. Lee la documentación completa en README.md
+  4. Configura Google Sheets cuando estés listo
+  5. ¡Empieza a usar el sistema!
+
+
+¡ÉXITO EN TU IMPLEMENTACIÓN! 🚀

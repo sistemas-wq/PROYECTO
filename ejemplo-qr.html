@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Códigos QR - Empleados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        #qrcodeContainer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        #qrcode {
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info-box code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .download-btn {
+            background: #28a745;
+            margin-top: 10px;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏷️ Generador de Códigos QR</h1>
+        <p class="subtitle">Crea códigos QR para tus empleados</p>
+
+        <div class="info-box">
+            <h3>📝 Instrucciones</h3>
+            <p>1. Ingresa el nombre y departamento del empleado</p>
+            <p>2. Haz clic en "Generar Código QR"</p>
+            <p>3. Descarga o imprime el código QR generado</p>
+            <p>4. Entrega el código QR al empleado para su uso diario</p>
+        </div>
+
+        <form id="qrForm">
+            <div class="form-group">
+                <label for="nombre">Nombre del Empleado:</label>
+                <input type="text" id="nombre" placeholder="Ej: Juan Pérez" required>
+            </div>
+
+            <div class="form-group">
+                <label for="departamento">Departamento:</label>
+                <input type="text" id="departamento" placeholder="Ej: Ventas" required>
+            </div>
+
+            <button type="submit" class="btn">Generar Código QR</button>
+        </form>
+
+        <div id="qrcodeContainer" style="display: none;">
+            <h2>Código QR Generado</h2>
+            <div id="qrcode"></div>
+            <p><strong id="employeeName"></strong></p>
+            <p>Departamento: <strong id="employeeDept"></strong></p>
+            <button onclick="descargarQR()" class="btn download-btn">📥 Descargar Código QR</button>
+        </div>
+
+        <div class="info-box">
+            <h3>💡 Formato de los Datos</h3>
+            <p>Los códigos QR contienen la información en formato JSON:</p>
+            <code>{"nombre": "Juan Pérez", "departamento": "Ventas"}</code>
+            <p style="margin-top: 10px;">Este formato permite que la aplicación identifique automáticamente al empleado.</p>
+        </div>
+    </div>
+
+    <!-- Librería QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        let qrcodeObj = null;
+
+        document.getElementById('qrForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generarQR();
+        });
+
+        function generarQR() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const departamento = document.getElementById('departamento').value.trim();
+
+            if (!nombre || !departamento) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            // Crear objeto JSON con los datos
+            const datos = {
+                nombre: nombre,
+                departamento: departamento
+            };
+
+            const datosJSON = JSON.stringify(datos);
+
+            // Limpiar QR anterior si existe
+            document.getElementById('qrcode').innerHTML = '';
+
+            // Generar nuevo QR
+            qrcodeObj = new QRCode(document.getElementById('qrcode'), {
+                text: datosJSON,
+                width: 256,
+                height: 256,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // Mostrar información
+            document.getElementById('employeeName').textContent = nombre;
+            document.getElementById('employeeDept').textContent = departamento;
+            document.getElementById('qrcodeContainer').style.display = 'block';
+
+            // Scroll hacia el QR generado
+            document.getElementById('qrcodeContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function descargarQR() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const canvas = document.querySelector('#qrcode canvas');
+            
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = `QR_${nombre.replace(/\s+/g, '_')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } else {
+                // Si no hay canvas, usar la imagen
+                const img = document.querySelector('#qrcode img');
+                if (img) {
+                    const link = document.createElement('a');
+                    link.download = `QR_${nombre.replace(/\s+/g, '_')}.png`;
+                    link.href = img.src;
+                    link.click();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

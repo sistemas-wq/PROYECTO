@@ -1,0 +1,24 @@
+{
+  "name": "control-asistencia-qr",
+  "version": "1.0.0",
+  "description": "Sistema de control de asistencia con códigos QR, captura de fotos y almacenamiento en Google Sheets",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8000 -o",
+    "dev": "npx http-server -p 8000 -o",
+    "serve": "npx http-server -p 8000"
+  },
+  "keywords": [
+    "asistencia",
+    "qr",
+    "google-sheets",
+    "control",
+    "empleados",
+    "fotografia",
+    "administracion"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {},
+  "dependencies": {}
+}
