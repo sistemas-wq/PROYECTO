@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Asistencia - QR</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Control de Asistencia</h1>
+            <p class="subtitle">Escanea QR y registra tu asistencia</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Sección de Escaneo QR -->
+            <div class="card">
+                <h2>📷 Escanear Código QR</h2>
+                <div id="qr-reader" class="qr-reader"></div>
+                <button id="startScan" class="btn btn-primary">Iniciar Escaneo</button>
+                <button id="stopScan" class="btn btn-secondary" style="display: none;">Detener Escaneo</button>
+            </div>
+
+            <!-- Información del Empleado -->
+            <div class="card" id="employeeInfo" style="display: none;">
+                <h2>👤 Información del Empleado</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Nombre:</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                    <div class="info-item">
+                        <label>Departamento:</label>
+                        <input type="text" id="departamento" required>
+                    </div>
+                    <div class="info-item">
+                        <label>Fecha:</label>
+                        <input type="text" id="fecha" readonly>
+                    </div>
+                    <div class="info-item">
+                        <label id="tipoRegistroLabel">Hora de Entrada:</label>
+                        <input type="text" id="hora" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Captura de Foto -->
+            <div class="card" id="photoSection" style="display: none;">
+                <h2>📸 Captura de Rostro</h2>
+                <div class="video-container">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    <img id="capturedPhoto" style="display: none;">
+                </div>
+                <div class="button-group">
+                    <button id="captureBtn" class="btn btn-primary">Capturar Foto</button>
+                    <button id="retakeBtn" class="btn btn-secondary" style="display: none;">Tomar Otra Foto</button>
+                    <button id="submitBtn" class="btn btn-success" style="display: none;">Guardar Registro</button>
+                </div>
+            </div>
+
+            <!-- Mensajes de Estado -->
+            <div id="statusMessage" class="status-message" style="display: none;"></div>
+        </div>
+
+        <footer>
+            <p>Sistema de Control de Asistencia © 2025</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
