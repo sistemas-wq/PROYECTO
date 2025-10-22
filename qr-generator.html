@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Códigos QR para Empleados</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔗 Generador de Códigos QR</h1>
+            <p>Genera códigos QR para empleados del sistema de asistencia</p>
+        </header>
+
+        <main>
+            <div class="generator-section">
+                <h3>📝 Datos del Empleado</h3>
+                <form id="qr-generator-form">
+                    <div class="form-group">
+                        <label for="employee-name-qr">Nombre Completo:</label>
+                        <input type="text" id="employee-name-qr" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employee-department-qr">Departamento:</label>
+                        <select id="employee-department-qr" required>
+                            <option value="">Selecciona un departamento</option>
+                            <option value="Recursos Humanos">Recursos Humanos</option>
+                            <option value="Tecnología">Tecnología</option>
+                            <option value="Ventas">Ventas</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Finanzas">Finanzas</option>
+                            <option value="Operaciones">Operaciones</option>
+                            <option value="Atención al Cliente">Atención al Cliente</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employee-id">ID de Empleado (Opcional):</label>
+                        <input type="text" id="employee-id" placeholder="EMP001">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Generar Código QR</button>
+                        <button type="button" id="clear-form" class="btn btn-secondary">Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="qr-result-section" id="qr-result-section" style="display: none;">
+                <h3>📱 Código QR Generado</h3>
+                <div class="qr-display">
+                    <canvas id="qr-canvas"></canvas>
+                </div>
+                <div class="qr-actions">
+                    <button id="download-qr" class="btn btn-success">Descargar QR</button>
+                    <button id="print-qr" class="btn btn-info">Imprimir QR</button>
+                </div>
+                <div class="qr-data">
+                    <h4>Datos del QR:</h4>
+                    <pre id="qr-data-display"></pre>
+                </div>
+            </div>
+
+            <div class="instructions-section">
+                <h3>📋 Instrucciones</h3>
+                <ol>
+                    <li>Completa los datos del empleado en el formulario</li>
+                    <li>Haz clic en "Generar Código QR"</li>
+                    <li>Descarga o imprime el código QR generado</li>
+                    <li>Entrega el código QR al empleado</li>
+                    <li>El empleado puede usar este código en el sistema de asistencia</li>
+                </ol>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('qr-generator-form').addEventListener('submit', generateQR);
+            document.getElementById('clear-form').addEventListener('click', clearForm);
+            document.getElementById('download-qr').addEventListener('click', downloadQR);
+            document.getElementById('print-qr').addEventListener('click', printQR);
+        }
+
+        function generateQR(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('employee-name-qr').value;
+            const department = document.getElementById('employee-department-qr').value;
+            const employeeId = document.getElementById('employee-id').value;
+            
+            // Crear objeto con los datos del empleado
+            const employeeData = {
+                name: name,
+                department: department,
+                employeeId: employeeId || `EMP${Date.now()}`
+            };
+            
+            // Convertir a JSON
+            const qrData = JSON.stringify(employeeData);
+            
+            // Generar QR
+            const canvas = document.getElementById('qr-canvas');
+            QRCode.toCanvas(canvas, qrData, {
+                width: 300,
+                height: 300,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                },
+                errorCorrectionLevel: 'M'
+            }, function (error) {
+                if (error) {
+                    console.error('Error al generar QR:', error);
+                    alert('Error al generar el código QR');
+                    return;
+                }
+                
+                // Mostrar sección de resultado
+                document.getElementById('qr-result-section').style.display = 'block';
+                
+                // Mostrar datos del QR
+                document.getElementById('qr-data-display').textContent = qrData;
+                
+                // Scroll hacia el resultado
+                document.getElementById('qr-result-section').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            });
+        }
+
+        function clearForm() {
+            document.getElementById('qr-generator-form').reset();
+            document.getElementById('qr-result-section').style.display = 'none';
+        }
+
+        function downloadQR() {
+            const canvas = document.getElementById('qr-canvas');
+            const link = document.createElement('a');
+            link.download = `qr-empleado-${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function printQR() {
+            const canvas = document.getElementById('qr-canvas');
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Imprimir Código QR</title>
+                        <style>
+                            body { 
+                                text-align: center; 
+                                font-family: Arial, sans-serif;
+                                margin: 20px;
+                            }
+                            img { 
+                                max-width: 100%; 
+                                height: auto;
+                                border: 2px solid #000;
+                            }
+                            .info {
+                                margin-top: 20px;
+                                font-size: 14px;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>Código QR de Empleado</h2>
+                        <img src="${canvas.toDataURL()}" alt="Código QR">
+                        <div class="info">
+                            <p><strong>Datos:</strong> ${document.getElementById('qr-data-display').textContent}</p>
+                        </div>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+    </script>
+</body>
+</html>
