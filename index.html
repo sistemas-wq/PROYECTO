@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Asistencia QR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: none;
+        }
+        
+        .btn-custom {
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .video-container {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        #video, #canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .status-card {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .employee-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .photo-preview {
+            border-radius: 10px;
+            max-width: 200px;
+            height: auto;
+        }
+        
+        .scanner-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            background: rgba(0, 255, 0, 0.1);
+            pointer-events: none;
+        }
+        
+        .scanner-overlay::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            border: 3px solid transparent;
+            border-top-color: #00ff00;
+            border-radius: 10px;
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="card">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h2><i class="fas fa-qrcode me-2"></i>Sistema de Asistencia QR</h2>
+                        <p class="mb-0">Escanea tu código QR y registra tu asistencia</p>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <!-- Estado actual -->
+                        <div id="currentStatus" class="status-card text-center">
+                            <h4><i class="fas fa-clock me-2"></i>Hora actual: <span id="currentTime"></span></h4>
+                            <p class="mb-0">Modo: <span id="attendanceMode" class="fw-bold">ENTRADA</span></p>
+                        </div>
+                        
+                        <!-- Cámara y escáner QR -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="video-container mb-3">
+                                    <video id="video" autoplay muted playsinline></video>
+                                    <div id="scannerOverlay" class="scanner-overlay hidden"></div>
+                                </div>
+                                <div class="text-center">
+                                    <button id="startScanBtn" class="btn btn-success btn-custom me-2">
+                                        <i class="fas fa-camera me-2"></i>Iniciar Escáner
+                                    </button>
+                                    <button id="stopScanBtn" class="btn btn-danger btn-custom hidden">
+                                        <i class="fas fa-stop me-2"></i>Detener
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <!-- Información del empleado -->
+                                <div id="employeeInfo" class="employee-info hidden">
+                                    <h5><i class="fas fa-user me-2"></i>Información del Empleado</h5>
+                                    <p><strong>Nombre:</strong> <span id="employeeName"></span></p>
+                                    <p><strong>Departamento:</strong> <span id="employeeDept"></span></p>
+                                    <p><strong>Fecha:</strong> <span id="attendanceDate"></span></p>
+                                    <p><strong>Hora:</strong> <span id="attendanceTime"></span></p>
+                                    <p><strong>Tipo:</strong> <span id="attendanceType"></span></p>
+                                </div>
+                                
+                                <!-- Captura de foto -->
+                                <div id="photoSection" class="text-center hidden">
+                                    <h5><i class="fas fa-camera me-2"></i>Fotografía de Registro</h5>
+                                    <canvas id="canvas" class="hidden"></canvas>
+                                    <img id="photoPreview" class="photo-preview mb-3 hidden" alt="Foto capturada">
+                                    <div>
+                                        <button id="takePhotoBtn" class="btn btn-warning btn-custom me-2">
+                                            <i class="fas fa-camera me-2"></i>Tomar Foto
+                                        </button>
+                                        <button id="retakePhotoBtn" class="btn btn-secondary btn-custom me-2 hidden">
+                                            <i class="fas fa-redo me-2"></i>Repetir
+                                        </button>
+                                        <button id="confirmBtn" class="btn btn-success btn-custom hidden">
+                                            <i class="fas fa-check me-2"></i>Confirmar Registro
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Mensajes de estado -->
+                        <div id="statusMessages" class="mt-4"></div>
+                        
+                        <!-- Configuración de Google Sheets -->
+                        <div class="mt-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-cog me-2"></i>Configuración de Google Sheets</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="sheetUrl" class="form-label">URL de Google Sheets:</label>
+                                        <input type="url" class="form-control" id="sheetUrl" 
+                                               placeholder="https://docs.google.com/spreadsheets/d/...">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="apiKey" class="form-label">Clave API de Google:</label>
+                                        <input type="password" class="form-control" id="apiKey" 
+                                               placeholder="Tu clave API de Google Sheets">
+                                    </div>
+                                    <button id="testConnectionBtn" class="btn btn-info btn-custom">
+                                        <i class="fas fa-plug me-2"></i>Probar Conexión
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
