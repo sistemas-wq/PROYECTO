@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Asistencia con QR</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📱 Registro de Asistencia</h1>
+            <p>Escanea el código QR para registrar tu entrada o salida</p>
+        </header>
+
+        <main>
+            <!-- Sección de cámara QR -->
+            <div class="camera-section">
+                <div id="qr-reader" class="qr-reader"></div>
+                <div id="qr-reader-results"></div>
+            </div>
+
+            <!-- Sección de captura de foto -->
+            <div class="photo-section" id="photo-section" style="display: none;">
+                <h3>📸 Toma tu fotografía</h3>
+                <div class="camera-container">
+                    <video id="video" autoplay></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                </div>
+                <div class="photo-controls">
+                    <button id="capture-btn" class="btn btn-primary">Capturar Foto</button>
+                    <button id="retake-btn" class="btn btn-secondary" style="display: none;">Tomar Otra</button>
+                </div>
+                <div id="photo-preview" class="photo-preview"></div>
+            </div>
+
+            <!-- Formulario de datos -->
+            <div class="form-section" id="form-section" style="display: none;">
+                <h3>📝 Información del Empleado</h3>
+                <form id="attendance-form">
+                    <div class="form-group">
+                        <label for="employee-name">Nombre Completo:</label>
+                        <input type="text" id="employee-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="department">Departamento:</label>
+                        <select id="department" required>
+                            <option value="">Selecciona un departamento</option>
+                            <option value="Recursos Humanos">Recursos Humanos</option>
+                            <option value="Tecnología">Tecnología</option>
+                            <option value="Ventas">Ventas</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Finanzas">Finanzas</option>
+                            <option value="Operaciones">Operaciones</option>
+                            <option value="Atención al Cliente">Atención al Cliente</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="attendance-type">Tipo de Registro:</label>
+                        <input type="text" id="attendance-type" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="timestamp">Fecha y Hora:</label>
+                        <input type="text" id="timestamp" readonly>
+                    </div>
+
+                    <div class="photo-display">
+                        <label>Fotografía Capturada:</label>
+                        <div id="captured-photo-display"></div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Guardar en Google Sheets</button>
+                        <button type="button" id="reset-btn" class="btn btn-secondary">Nuevo Registro</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Configuración de Google Sheets -->
+            <div class="config-section">
+                <h3>⚙️ Configuración de Google Sheets</h3>
+                <div class="form-group">
+                    <label for="spreadsheet-id">ID de la Hoja de Cálculo:</label>
+                    <input type="text" id="spreadsheet-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms">
+                </div>
+                <div class="form-group">
+                    <label for="sheet-name">Nombre de la Hoja:</label>
+                    <input type="text" id="sheet-name" value="Asistencia" placeholder="Asistencia">
+                </div>
+                <button id="test-connection" class="btn btn-info">Probar Conexión</button>
+            </div>
+
+            <!-- Mensajes de estado -->
+            <div id="status-messages" class="status-messages"></div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
