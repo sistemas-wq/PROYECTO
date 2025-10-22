@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Asistencia con QR</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qr-scanner/1.4.2/qr-scanner.umd.min.js"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📱 Registro de Asistencia</h1>
+            <p>Escanea tu código QR para registrar entrada o salida</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Sección de escaneo QR -->
+            <div class="scanner-section">
+                <div class="scanner-container">
+                    <video id="qr-video" class="scanner-video"></video>
+                    <div class="scanner-overlay">
+                        <div class="scanner-frame"></div>
+                        <p class="scanner-text">Apunta la cámara al código QR</p>
+                    </div>
+                </div>
+                <button id="start-scanner" class="btn btn-primary">Iniciar Escáner</button>
+                <button id="stop-scanner" class="btn btn-secondary" style="display: none;">Detener Escáner</button>
+            </div>
+
+            <!-- Sección de captura de foto -->
+            <div class="photo-section" id="photo-section" style="display: none;">
+                <h3>Captura tu fotografía</h3>
+                <div class="camera-container">
+                    <video id="photo-video" class="photo-video"></video>
+                    <canvas id="photo-canvas" style="display: none;"></canvas>
+                </div>
+                <button id="capture-photo" class="btn btn-primary">Tomar Foto</button>
+                <button id="retake-photo" class="btn btn-secondary" style="display: none;">Tomar Otra Foto</button>
+            </div>
+
+            <!-- Sección de información del empleado -->
+            <div class="employee-info" id="employee-info" style="display: none;">
+                <h3>Información del Empleado</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Nombre:</label>
+                        <span id="employee-name">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Departamento:</label>
+                        <span id="employee-department">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Fecha:</label>
+                        <span id="current-date">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Hora:</label>
+                        <span id="current-time">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Tipo de Registro:</label>
+                        <span id="record-type">-</span>
+                    </div>
+                </div>
+                
+                <div class="photo-preview" id="photo-preview" style="display: none;">
+                    <h4>Fotografía Capturada:</h4>
+                    <img id="captured-photo" class="captured-photo" alt="Foto del empleado">
+                </div>
+
+                <div class="action-buttons">
+                    <button id="confirm-registration" class="btn btn-success">Confirmar Registro</button>
+                    <button id="cancel-registration" class="btn btn-danger">Cancelar</button>
+                </div>
+            </div>
+
+            <!-- Sección de estado -->
+            <div class="status-section">
+                <div id="status-message" class="status-message"></div>
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Procesando...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuración de Google Sheets -->
+        <div class="config-section">
+            <h3>Configuración de Google Sheets</h3>
+            <div class="config-form">
+                <input type="text" id="sheet-id" placeholder="ID de la hoja de Google Sheets" required>
+                <input type="text" id="api-key" placeholder="Clave API de Google" required>
+                <button id="test-connection" class="btn btn-info">Probar Conexión</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
